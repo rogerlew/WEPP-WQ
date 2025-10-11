@@ -15,7 +15,7 @@ Version 2022.05.10 is the most recent model version.
 WEPP-WQ was developed in partnership with USDA-ARS at the National Soil Erosion Research Laboratory using proprietary Water Erosion Prediction Project (WEPP) source code. At this time, WEPP source code has not been made open-source. Despite this limitation, WEPP-WQ source files which are not associated with the original source code are made open-source in maintaining the most collaborative position possible within these project constraints.
 
 ## Executable Availability
-In addition, a Windows executable file is provided for general use of the model. Over time, if WEPP-WQ users have need of a particular executable or configuration for troubleshooting or developing their own extensions based on this framework, I will be happy to accommodate those requests.
+In addition, a Windows executable file is provided for general use of the model. Over time, if WEPP-WQ users have need of a particular executable or configuration for troubleshooting or developing their own extensions based on this framework, I will be happy to accommodate those requests. This file was created in 2023 for Windows 10. Unfortunately, without financial support, I cannot continue to maintain a working executable, but I am providing as much as I am allowed by my agreement with ARS related to source code, and I am providing any new executables as I have need for my own projects here and will update as those become available.
 
 ## Support
 Only WEPP-WQ related issues are supported.
