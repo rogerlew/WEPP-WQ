@@ -108,4 +108,16 @@ MODULE PARM
     CHARACTER (LEN=16), DIMENSION (300) :: pname !name of pesticide/toxin
     CHARACTER (LEN=4) :: title(60)
 
+CONTAINS
+
+    SUBROUTINE validateProfileIndices()
+        USE iso_fortran_env, ONLY: error_unit
+        IF (ALLOCATED(bottomDepth)) THEN
+            IF (iofe >= 1 .AND. iofe <= MIN(numOFE,SIZE(bottomDepth,2)) .AND. &
+                numsl >= 1 .AND. numsl <= SIZE(bottomDepth,1)) RETURN
+        END IF
+        WRITE(error_unit,'(a,i0,a,i0)') 'Invalid chemistry profile OFE ', iofe, ', layer count ', numsl
+        ERROR STOP 1
+    END SUBROUTINE validateProfileIndices
+
 END MODULE PARM
