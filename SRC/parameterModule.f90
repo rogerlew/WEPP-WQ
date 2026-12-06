@@ -33,16 +33,19 @@
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 MODULE PARM
+    USE, INTRINSIC :: iso_fortran_env, ONLY: real64
 
 
     !!! -------------------- SCALAR DECLARATIONS -------------------- !!!
 
     !! Declare all real scalar variables
     REAL :: Ninitial, soilN, Nloss, Ngain, Nbalance, Pinitial, soilP, Ploss, Pgain, Pbalance, PsTinitial, soilPsT, PsTloss,       &
-            PsTgain, PsTbalance, sedorgp, precipitation, wpq20, wlpq20, wps20, wlps20, uobw, ubw, LabToActMinP, ActMinToStaMinP,  &
+            PsTgain, PsTbalance, sedorgp, precipitation, wpq20, wlpq20, wps20, wlps20, uobw, ubw,                             &
             autop, auton, rmn2tl, avgAnnualAirTemp, sedimentYieldHillslope, pcNO3, pcNO3i, pcNO3f, pcNH4, pcNH4i, pcNH4f,         &
             precipConcNO3, precipConcNH4, dryDepositionNO3, dryDepositionNH4, wetDepositionNO3, wetDepositionNH4,                 &
             wetDepositionMethod, hillslopeLength, hillslopeWidth, hillslopeArea, runoffConversionFactor
+
+    REAL(real64) :: LabToActMinP, ActMinToStaMinP
 
     !! Declare all integer scalar variables
     INTEGER :: mxnp, mcrdb, nfdb, mhru, mautof, mafert, mapest, mno, nhru, nbyr, irtpest, iprp, ofe, iofe, iterOFE, icrop,        &
@@ -79,8 +82,9 @@ MODULE PARM
 
 
     !! Declare all real 2-D arrays
+    REAL(real64), DIMENSION (:,:), ALLOCATABLE :: sol_actp, sol_stap
     REAL, DIMENSION (:,:), ALLOCATABLE :: sol_labp, sol_nh4, sol_orgn, sol_no3, dkg, dkf, pst_enr, plt_pst, ssub,                 &
-                                          conv_wt, sol_fon, sol_fop, bn, bp, sol_aorgn, sol_actp, sol_stap,                       &
+                                          conv_wt, sol_fon, sol_fop, bn, bp, sol_aorgn,                                           &
                                           bottomDepth, dryBulkDensity, soilCarbon, denitrification, nActOrgMin, nStaOrgMin,       &
                                           lateralFlow, lateralNO3, lateralLabileP, mobileNO3, pActOrgMin, pStaOrgMin,             &
                                           activeOrgNApplied, activeOrgPApplied, freshOrgNApplied, freshOrgPApplied,               &

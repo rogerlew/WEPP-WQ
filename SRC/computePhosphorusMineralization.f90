@@ -51,13 +51,14 @@ SUBROUTINE computePhosphorusMineralization
         LabToActMinP = (sol_labp(sl,iofe) - sol_actp(sl,iofe) * paiRatio)
         IF (LabToActMinP > 0.0) LabToActMinP = LabToActMinP * 0.1
         IF (LabToActMinP < 0.0) LabToActMinP = LabToActMinP * 0.6
-        LabToActMinP = Min(LabToActMinP, sol_labp(sl,iofe))
+        LabToActMinP = Min(LabToActMinP, REAL(sol_labp(sl,iofe), real64))
         LabToActMinP = Max(LabToActMinP, -sol_actp(sl,iofe))
 
         !! Compute active mineral and stable mineral phosphorus pool changes
         ActMinToStaMinP = betaActStaMinP * (4.0 * sol_actp(sl,iofe) - sol_stap(sl,iofe))
         IF (ActMinToStaMinP < 0.0) ActMinToStaMinP = ActMinToStaMinP * 0.1
-        ActMinToStaMinP = Min(ActMinToStaMinP, sol_actp(sl,iofe))
+        !! Both exchanges may draw on the same opening active pool.
+        ActMinToStaMinP = Min(ActMinToStaMinP, sol_actp(sl,iofe) + Min(0.0_real64, LabToActMinP))
         ActMinToStaMinP = Max(ActMinToStaMinP, -sol_stap(sl,iofe))
 
         !! Update phosphorus pools
