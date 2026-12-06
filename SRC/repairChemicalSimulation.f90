@@ -116,8 +116,8 @@ SUBROUTINE repairChemicalSimulation
         IF (lateralNO3(sl,iofe) < 0.0 .OR. ISNAN(lateralNO3(sl,iofe)))              lateralNO3(sl,iofe) = 0.0
         IF (uptakeLabileP(sl,iofe) < 0.0 .OR. ISNAN(uptakeLabileP(sl,iofe)))        uptakeLabileP(sl,iofe) = 0.0
         CALL repairFromBelow(sol_labp, 'sol_labp')
-        CALL repairFromBelow(sol_actp, 'sol_actp')
-        CALL repairFromBelow(sol_stap, 'sol_stap')
+        CALL repairMineralPFromBelow(sol_actp, 'sol_actp')
+        CALL repairMineralPFromBelow(sol_stap, 'sol_stap')
         CALL repairFromBelow(sol_fop, 'sol_fop')
         CALL repairFromBelow(soilActOrgP, 'soilActOrgP')
         CALL repairFromBelow(soilStaOrgP, 'soilStaOrgP')
@@ -136,13 +136,30 @@ CONTAINS
     SUBROUTINE repairFromBelow(values, name)
         REAL, INTENT(INOUT) :: values(:,:)
         CHARACTER(*), INTENT(IN) :: name
-        IF (ieee_is_finite(values(sl,iofe))) THEN
-            IF (values(sl,iofe) >= 0.0) RETURN
+        INTEGER :: donor
+        donor = MIN(sl+1, numsl)
+        values(sl,iofe) = REAL(repairedValue(REAL(values(sl,iofe),real64), REAL(values(donor,iofe),real64), name))
+    END SUBROUTINE repairFromBelow
+
+    SUBROUTINE repairMineralPFromBelow(values, name)
+        REAL(real64), INTENT(INOUT) :: values(:,:)
+        CHARACTER(*), INTENT(IN) :: name
+        INTEGER :: donor
+        donor = MIN(sl+1, numsl)
+        values(sl,iofe) = repairedValue(values(sl,iofe), values(donor,iofe), name)
+    END SUBROUTINE repairMineralPFromBelow
+
+    REAL(real64) FUNCTION repairedValue(current, donor, name) RESULT(value)
+        REAL(real64), INTENT(IN) :: current, donor
+        CHARACTER(*), INTENT(IN) :: name
+        value = current
+        IF (ieee_is_finite(current)) THEN
+            IF (current >= 0.0) RETURN
         END IF
         IF (sl >= numsl) CALL fail(name//' has no lower layer')
-        IF (.NOT. ieee_is_finite(values(sl+1,iofe))) CALL fail(name//' has nonfinite donor')
-        IF (values(sl+1,iofe) < 0.0) CALL fail(name//' has negative donor')
-        values(sl,iofe) = values(sl+1,iofe)
-    END SUBROUTINE repairFromBelow
+        IF (.NOT. ieee_is_finite(donor)) CALL fail(name//' has nonfinite donor')
+        IF (donor < 0.0) CALL fail(name//' has negative donor')
+        value = donor
+    END FUNCTION repairedValue
 END SUBROUTINE repairChemicalSimulation
 
