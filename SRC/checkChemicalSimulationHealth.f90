@@ -20,6 +20,8 @@ SUBROUTINE checkChemicalSimulationHealth
 
     !! Load parameter module
     USE parm
+    USE ieee_arithmetic, ONLY: ieee_is_finite
+    REAL :: previous
 
     !! Print status update
     IF (verbose .EQV. .TRUE.) WRITE (*,*) "        Checking Chemical Simulation Health"
@@ -29,10 +31,7 @@ SUBROUTINE checkChemicalSimulationHealth
 
     !!! -------------------- HANDLE SCALAR VALUES -------------------- !!!
 
-    IF (iofe < 1) THEN
-        WRITE(*,*) 'The variable "iofe" is invalid.'
-        stopCondition = stopBehavior
-    ENDIF
+    CALL validateProfileIndices()
 
     IF (simulationYear < 0 ) THEN
         WRITE(*,*) 'The variable "simulationYear" is invalid.'
@@ -135,10 +134,16 @@ SUBROUTINE checkChemicalSimulationHealth
 
     !!! -------------------- HANDLE 2-D ARRAY VALUES -------------------- !!!
 
+    previous = 0.0
     DO sl = 1,numsl
-        IF (bottomDepth(sl,iofe) < 0.0 .OR. ISNAN(bottomDepth(sl,iofe))) THEN
+        IF (.NOT. ieee_is_finite(bottomDepth(sl,iofe))) THEN
             WRITE(*,*) 'A value in "bottomDepth" is invalid.'
             stopCondition = stopBehavior
+        ELSE IF (bottomDepth(sl,iofe) <= previous) THEN
+            WRITE(*,*) 'Non-increasing bottomDepth at OFE and layer', iofe, sl
+            stopCondition = stopBehavior
+        ELSE
+            previous = bottomDepth(sl,iofe)
         ENDIF
 
         IF (dryBulkDensity(sl,iofe) < 0.0 .OR. ISNAN(dryBulkDensity(sl,iofe))) THEN
