@@ -26,6 +26,10 @@ SUBROUTINE computeNitrogenVolatilization
     REAL :: fc25wp75, top, bottom, topDepth, middleDepth, depthFactor, soilWaterFactor, temperaturefactor, nitrificationFactor,   &
             volatilizationFactor, ammoniumLoss, nitrification, volatilization, cecFactor
 
+    LOGICAL :: singularPartition
+    REAL :: remainingNH4
+    REAL(real64) :: nRate, vRate, nWeight, vWeight, totalLoss
+
     !! Print status update
     IF (verbose .EQV. .TRUE.) WRITE (*,*) "        Computing Nitrification and Volatilization"
 
@@ -67,7 +71,21 @@ SUBROUTINE computeNitrogenVolatilization
             volatilization = 1.0 - Exp(-volatilizationFactor)
 
             ! Calculate ammonium volatilization (NH4 => NH3)
-            volatilization = ammoniumLoss * volatilization/(volatilization + nitrification)
+            singularPartition = volatilization + nitrification == 0.0
+            IF (singularPartition) THEN
+                ! Recover the two first-order responses when their default-real sum has rounded to zero.
+                nRate = REAL(nitrificationFactor,real64)
+                vRate = REAL(volatilizationFactor,real64)
+                totalLoss = sol_nh4(sl,iofe) * response(MAX(0.0_real64, nRate + vRate))
+                nWeight = response(MAX(0.0_real64, nRate))
+                vWeight = response(MAX(0.0_real64, vRate))
+                ! The enclosing positive-rate check guarantees a positive weight.
+                volatilization = REAL(totalLoss * vWeight / (nWeight + vWeight))
+                ammoniumLoss = REAL(totalLoss)
+                remainingNH4 = REAL(REAL(sol_nh4(sl,iofe),real64) - totalLoss)
+            ELSE
+                volatilization = ammoniumLoss * volatilization/(volatilization + nitrification)
+            END IF
             volatilization = Max(volatilization, 0.0)
             volatilization = Min(volatilization, sol_nh4(sl,iofe))
             sol_nh4(sl,iofe) = sol_nh4(sl,iofe) - volatilization
@@ -77,6 +95,8 @@ SUBROUTINE computeNitrogenVolatilization
             nitrification = Max(nitrification, 0.0)
             nitrification = Min(nitrification, sol_nh4(sl,iofe))
             sol_nh4(sl,iofe) = sol_nh4(sl,iofe) - nitrification
+            ! For tiny fluxes, round the combined withdrawal once against the opening donor.
+            IF (singularPartition) sol_nh4(sl,iofe) = remainingNH4
             sol_no3(sl,iofe) = sol_no3(sl,iofe) + nitrification
 
         ENDIF
@@ -85,4 +105,10 @@ SUBROUTINE computeNitrogenVolatilization
 
     RETURN
 
+CONTAINS
+    PURE REAL(real64) FUNCTION response(rate)
+        REAL(real64), INTENT(IN) :: rate
+        ! Algebraically 1-exp(-rate); tanh preserves the signal at rates close to zero.
+        response = (1.0_real64 + EXP(-rate)) * TANH(0.5_real64 * rate)
+    END FUNCTION response
 END SUBROUTINE
