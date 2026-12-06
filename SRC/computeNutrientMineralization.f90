@@ -122,9 +122,14 @@ SUBROUTINE computeNutrientMineralization
                 CNRfactor = Max(CNRfactor, 0.0)
 
                 ! Compute residue carbon:phosphorus ratio and factor
-                CtoPratio = soilResidueCarbon / (sol_fop(sl,iofe) + sol_labp(sl,iofe))
-                CPRfactor = Exp(-0.693 * (CtoPratio - 200.0) / 200.0)
-                CPRfactor = Max(CPRfactor, 0.0)
+                IF (sol_fop(sl,iofe) + sol_labp(sl,iofe) > 0.0) THEN
+                    CtoPratio = soilResidueCarbon / (sol_fop(sl,iofe) + sol_labp(sl,iofe))
+                    CPRfactor = Exp(-0.693 * (CtoPratio - 200.0) / 200.0)
+                    CPRfactor = Max(CPRfactor, 0.0)
+                ELSE
+                    ! The limit for carbon-bearing residue is zero. With no carbon there is no P demand.
+                    CPRfactor = MERGE(0.0, 1.0, soilResidueCarbon > 0.0)
+                END IF
 
                 ! Compute residue composition factor
                 residueCompFactor = Min(CNRfactor, CPRfactor, 1.0)
