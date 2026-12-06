@@ -82,8 +82,8 @@ MODULE PARM
 
 
     !! Declare all real 2-D arrays
-    REAL(real64), DIMENSION (:,:), ALLOCATABLE :: sol_actp, sol_stap
-    REAL, DIMENSION (:,:), ALLOCATABLE :: sol_labp, sol_nh4, sol_orgn, sol_no3, dkg, dkf, pst_enr, plt_pst, ssub,                 &
+    REAL(real64), DIMENSION (:,:), ALLOCATABLE :: sol_actp, sol_stap, sol_orgn
+    REAL, DIMENSION (:,:), ALLOCATABLE :: sol_labp, sol_nh4, sol_no3, dkg, dkf, pst_enr, plt_pst, ssub,                 &
                                           conv_wt, sol_fon, sol_fop, bn, bp, sol_aorgn,                                           &
                                           bottomDepth, dryBulkDensity, soilCarbon, denitrification, nActOrgMin, nStaOrgMin,       &
                                           lateralFlow, lateralNO3, lateralLabileP, mobileNO3, pActOrgMin, pStaOrgMin,             &
