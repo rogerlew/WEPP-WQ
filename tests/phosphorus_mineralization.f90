@@ -42,13 +42,19 @@ program phosphorus_mineralization
         error stop 'inactive OFE changed'
     iofe = 2
     pai(2) = 0.7
-    sol_actp(1,2) = 10.
+    sol_actp(:,2) = [10., 10., 0.]
+    sol_labp(2,2) = 30.
+    sol_stap(3,2) = 100.
+    opening = inventory()
     call computePhosphorusMineralization
     if (sol_labp(1,2) /= 10. .or. sol_actp(1,2) /= 0. .or. sol_stap(1,2) /= 0.) &
         error stop 'two withdrawals overdrew the active pool'
+    if (sol_stap(2,2) <= 0. .or. sol_labp(2,2) >= 30.) error stop 'admissible transfers were suppressed'
+    if (sol_stap(3,2) >= 100. .or. sol_actp(3,2) <= 0.) error stop 'stable release was suppressed'
+    if (any(abs(inventory() - opening) > 2.e-6_dp)) error stop 'high-PAI inventories changed'
 contains
     function inventory() result(mass)
         real(dp) :: mass(3)
-        mass = real(sol_labp(:,1),dp) + real(sol_actp(:,1),dp) + real(sol_stap(:,1),dp)
+        mass = real(sol_labp(:,iofe),dp) + real(sol_actp(:,iofe),dp) + real(sol_stap(:,iofe),dp)
     end function
 end program
