@@ -90,8 +90,8 @@ SUBROUTINE computeNutrientMineralization
             nStaOrgMin(sl,iofe) = transOrgMinRate * (sol_aorgn(sl,iofe) * (1.0 / rtn(iofe) - 1.0) - sol_orgn(sl,iofe))
 
             IF (nStaOrgMin(sl,iofe) > 0.0) nStaOrgMin(sl,iofe) = Min(nStaOrgMin(sl,iofe), sol_aorgn(sl,iofe))
-            IF (nStaOrgMin(sl,iofe) < 0.0) nStaOrgMin(sl,iofe) = -Min(-nStaOrgMin(sl,iofe), sol_orgn(sl,iofe))
-            sol_orgn(sl,iofe) = Max(0.0, sol_orgn(sl,iofe) + nStaOrgMin(sl,iofe))
+            IF (nStaOrgMin(sl,iofe) < 0.0) nStaOrgMin(sl,iofe) = -Min(-REAL(nStaOrgMin(sl,iofe),real64), sol_orgn(sl,iofe))
+            sol_orgn(sl,iofe) = Max(0.0_real64, sol_orgn(sl,iofe) + nStaOrgMin(sl,iofe))
             sol_aorgn(sl,iofe) = Max(0.0, sol_aorgn(sl,iofe) - nStaOrgMin(sl,iofe))
 
             !! Compute humus mineralization on active organic n
