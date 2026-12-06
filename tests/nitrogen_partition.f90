@@ -3,6 +3,7 @@ program nitrogen_partition
         bottomDepth, soilThickness, sol_nh4, sol_no3
     use, intrinsic :: iso_fortran_env, only: real64
     implicit none
+    character(len=32) :: scenario
     integer :: layer
     real :: initial(6), cold, temp, depth, water(6), kt, kn, kv, weight_n, weight_v, loss, gas, nitrate
     real(real64) :: fn, fv, total, expected_n, expected_gas, error
@@ -25,6 +26,11 @@ program nitrogen_partition
     sol_nh4(:,2) = 2.
     sol_no3 = 0.
     iofe = 1
+    call get_command_argument(1,scenario)
+    if (scenario == 'signed') then
+        soilWaterWP(2,1) = 1.
+        soilWater(2,1) = 0.
+    end if
     call computeNitrogenVolatilization
     if (any(sol_no3(:,2) /= 0.) .or. any(sol_nh4(:,2) /= 2.)) error stop 'wrong OFE changed'
     if (sol_nh4(1,1) /= 1. .or. sol_no3(1,1) /= 0.) error stop 'reaction at 5 C'

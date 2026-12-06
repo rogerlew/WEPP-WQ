@@ -21,6 +21,8 @@ SUBROUTINE computeNitrogenVolatilization
 
     !! Load parameter module
     USE parm
+    USE, INTRINSIC :: ieee_arithmetic, ONLY: ieee_is_finite
+    USE, INTRINSIC :: iso_fortran_env, ONLY: error_unit
 
     !! Declare local variables
     REAL :: fc25wp75, top, bottom, topDepth, middleDepth, depthFactor, soilWaterFactor, temperaturefactor, nitrificationFactor,   &
@@ -76,9 +78,14 @@ SUBROUTINE computeNitrogenVolatilization
                 ! Recover the two first-order responses when their default-real sum has rounded to zero.
                 nRate = REAL(nitrificationFactor,real64)
                 vRate = REAL(volatilizationFactor,real64)
-                totalLoss = sol_nh4(sl,iofe) * response(MAX(0.0_real64, nRate + vRate))
-                nWeight = response(MAX(0.0_real64, nRate))
-                vWeight = response(MAX(0.0_real64, vRate))
+                IF (.NOT. ieee_is_finite(nRate) .OR. .NOT. ieee_is_finite(vRate) .OR. &
+                    nRate < 0.0_real64 .OR. vRate < 0.0_real64) THEN
+                    WRITE(error_unit,*) 'Invalid singular ammonium reaction rates at OFE/layer ', iofe, sl, nRate, vRate
+                    ERROR STOP 1
+                END IF
+                totalLoss = sol_nh4(sl,iofe) * response(nRate + vRate)
+                nWeight = response(nRate)
+                vWeight = response(vRate)
                 ! The enclosing positive-rate check guarantees a positive weight.
                 volatilization = REAL(totalLoss * vWeight / (nWeight + vWeight))
                 ammoniumLoss = REAL(totalLoss)
