@@ -90,8 +90,10 @@ program test_profile
         soilCarbon(2,iofe) = 5
         sol_actp(1,iofe) = -1.
         sol_stap(1,iofe) = -1.
+        sol_orgn(1,iofe) = -1.
         sol_actp(2,iofe) = 1000.0000001_real64
         sol_stap(2,iofe) = 5000.0000001_real64
+        sol_orgn(2,iofe) = 3000.0000001_real64
     case ('adjacent')
         bottomDepth(1:2,iofe) = ieee_value(0.0,ieee_quiet_nan)
     case ('conflict')
@@ -125,6 +127,7 @@ program test_profile
     if (scenario == 'donor') then
         if (sol_actp(1,iofe) /= 1000.0000001_real64) error stop 'active P donor lost precision'
         if (sol_stap(1,iofe) /= 5000.0000001_real64) error stop 'stable P donor lost precision'
+        if (sol_orgn(1,iofe) /= 3000.0000001_real64) error stop 'stable N donor lost precision'
     end if
     if (.not.all(ieee_is_finite(bottomDepth))) error stop 'nonfinite depth'
     if (any(bottomDepth /= original)) error stop 'depth mismatch'
