@@ -109,15 +109,15 @@ SUBROUTINE repairChemicalSimulation
         CALL repairFromBelow(sol_nh4, 'sol_nh4')
         CALL repairFromBelow(sol_fon, 'sol_fon')
         CALL repairFromBelow(sol_aorgn, 'sol_aorgn')
-        CALL repairFromBelow(sol_orgn, 'sol_orgn')
+        CALL repairFromBelow64(sol_orgn, 'sol_orgn')
         IF (uptakeNO3(sl,iofe) < 0.0 .OR. ISNAN(uptakeNO3(sl,iofe)))                uptakeNO3(sl,iofe) = 0.0
         IF (denitrification(sl,iofe) < 0.0 .OR. ISNAN(denitrification(sl,iofe)))    denitrification(sl,iofe) = 0.0
         IF (verticalNO3(sl,iofe) < 0.0 .OR. ISNAN(verticalNO3(sl,iofe)))            verticalNO3(sl,iofe) = 0.0
         IF (lateralNO3(sl,iofe) < 0.0 .OR. ISNAN(lateralNO3(sl,iofe)))              lateralNO3(sl,iofe) = 0.0
         IF (uptakeLabileP(sl,iofe) < 0.0 .OR. ISNAN(uptakeLabileP(sl,iofe)))        uptakeLabileP(sl,iofe) = 0.0
         CALL repairFromBelow(sol_labp, 'sol_labp')
-        CALL repairMineralPFromBelow(sol_actp, 'sol_actp')
-        CALL repairMineralPFromBelow(sol_stap, 'sol_stap')
+        CALL repairFromBelow64(sol_actp, 'sol_actp')
+        CALL repairFromBelow64(sol_stap, 'sol_stap')
         CALL repairFromBelow(sol_fop, 'sol_fop')
         CALL repairFromBelow(soilActOrgP, 'soilActOrgP')
         CALL repairFromBelow(soilStaOrgP, 'soilStaOrgP')
@@ -141,13 +141,13 @@ CONTAINS
         values(sl,iofe) = REAL(repairedValue(REAL(values(sl,iofe),real64), REAL(values(donor,iofe),real64), name))
     END SUBROUTINE repairFromBelow
 
-    SUBROUTINE repairMineralPFromBelow(values, name)
+    SUBROUTINE repairFromBelow64(values, name)
         REAL(real64), INTENT(INOUT) :: values(:,:)
         CHARACTER(*), INTENT(IN) :: name
         INTEGER :: donor
         donor = MIN(sl+1, numsl)
         values(sl,iofe) = repairedValue(values(sl,iofe), values(donor,iofe), name)
-    END SUBROUTINE repairMineralPFromBelow
+    END SUBROUTINE repairFromBelow64
 
     REAL(real64) FUNCTION repairedValue(current, donor, name) RESULT(value)
         REAL(real64), INTENT(IN) :: current, donor
