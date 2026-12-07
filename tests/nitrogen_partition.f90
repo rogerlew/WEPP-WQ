@@ -67,4 +67,22 @@ program nitrogen_partition
     iofe = 2
     call computeNitrogenVolatilization
     if (any(sol_no3(:,2) <= 0.)) error stop 'later OFE skipped'
+    ! Nonzero wilting-point storage distinguishes total from plant-available water.
+    soilWaterWP(:,2) = 16.
+    soilWaterFC(:,2) = 32.
+    soilWater(1:4,2) = [16., 18., 20., 32.]
+    sol_no3(:,2) = 0.
+    sol_nh4(:,2) = 2.
+    call computeNitrogenVolatilization
+    kt = 0.41
+    kv = kt*depth*0.15
+    do layer = 1, 4
+        ! The selected water amounts correspond to factors 0, 0.5, 1 and 1.
+        kn = kt * min(1., 0.5*(layer-1))
+        loss = 2.*(1.-exp(-kn-kv))
+        weight_n = 1.-exp(-kn)
+        weight_v = 1.-exp(-kv)
+        nitrate = loss * weight_n/(weight_n+weight_v)
+        if (abs(sol_no3(layer,2)-nitrate) > 2.e-7) error stop 'nitrification moisture ramp'
+    end do
 end program
