@@ -46,7 +46,7 @@ SUBROUTINE computeNitrogenVolatilization
         IF (soilTemperature(sl,iofe) <= 5.0) temperaturefactor = 0.0
 
         !! Compute soil water factor
-        fc25wp75 = 0.25*soilWaterFC(sl,iofe) - 0.75*soilWaterWP(sl,iofe)
+        fc25wp75 = 0.25*soilWaterFC(sl,iofe) + 0.75*soilWaterWP(sl,iofe)
         IF (soilWater(sl,iofe) < fc25wp75) THEN
             top = soilWater(sl,iofe) - soilWaterWP(sl,iofe)
             bottom = 0.25*(soilWaterFC(sl,iofe) - soilWaterWP(sl,iofe))
